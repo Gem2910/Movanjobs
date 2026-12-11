@@ -150,9 +150,9 @@
     .btn:disabled { opacity: .45; cursor: not-allowed; }
     .btn.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
 
-    /* Industry Tabs - gọn gàng, tối giản */
+    /* Industry Tabs - nằm trong main, không dính sticky che màn hình */
     .tabs-bar {
-      max-width: 1280px; margin: 0 auto; padding: 4px 20px 10px;
+      margin-bottom: 14px;
       display: flex; flex-wrap: wrap; gap: 6px;
     }
     .tab {
@@ -310,10 +310,10 @@
         <button class="btn" id="themeBtn" title="Đổi giao diện">☀️</button>
       </div>
     </div>
-    <div class="tabs-bar" id="tabsBar"></div>
   </header>
 
   <main>
+    <div class="tabs-bar" id="tabsBar"></div>
     <div class="toolbar">
       <div class="toolbar-left" id="statusText">Đang tải danh sách việc làm...</div>
       <div class="toolbar-right">
