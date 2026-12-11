@@ -281,15 +281,16 @@
     }
     .card-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .35s ease; }
     .card:hover .card-thumb img { transform: scale(1.04); }
-    .card-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .badges { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
-    .badge { font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); }
+    .card-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: nowrap; min-height: 26px; }
+    .badges { display: flex; gap: 6px; align-items: center; flex-wrap: nowrap; min-width: 0; overflow: hidden; }
+    .badge { font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); white-space: nowrap; flex-shrink: 0; }
     .badge.freelance { background: rgba(245,158,11,.15); color: #fbbf24; }
-    .badge.industry { background: rgba(14,165,233,.14); color: #38bdf8; }
+    .badge.industry { background: rgba(14,165,233,.14); color: #38bdf8; overflow: hidden; text-overflow: ellipsis; flex-shrink: 1; }
     .badge.hot { background: rgba(245,158,11,.2); color: #fbbf24; }
     .salary {
-      font-size: 12px; font-weight: 700; color: #34d399;
-      background: rgba(16,185,129,.12); padding: 3px 9px; border-radius: 8px; white-space: nowrap;
+      font-size: 11.5px; font-weight: 700; color: #34d399;
+      background: rgba(16,185,129,.12); padding: 3px 8px; border-radius: 8px;
+      white-space: nowrap; flex-shrink: 0; max-width: 135px; overflow: hidden; text-overflow: ellipsis;
     }
     .card-head-row { display: flex; gap: 12px; align-items: flex-start; }
     .co-avatar {
@@ -301,7 +302,8 @@
     .card-title {
       text-decoration: none; color: var(--text);
       font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
-      font-size: 15.5px; font-weight: 700; line-height: 1.4;
+      font-size: 15px; font-weight: 700; line-height: 1.4;
+      min-height: 42px;
       display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
     }
     .card-title:hover { color: var(--accent); }
