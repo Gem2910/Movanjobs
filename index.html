@@ -327,10 +327,6 @@
       </div>
     </div>
 
-    <div id="featuredWrap"></div>
-    <div class="section-head" id="listHead" style="display:none">
-      <h2>📋 Danh sách việc làm</h2>
-    </div>
     <div class="grid" id="jobsGrid"></div>
     <div class="pagination" id="pagination"></div>
   </main>
@@ -534,42 +530,23 @@
         return (Number(b.id) || 0) - (Number(a.id) || 0);
       });
 
-      const featuredList = !state.savedOnly ? sorted.slice(0, 3) : [];
-      const featuredIds = new Set(featuredList.map(x => x.id));
-      const restAll = !state.savedOnly ? sorted.filter(x => !featuredIds.has(x.id)) : sorted;
-
-      if (featuredList.length) {
-        $('featuredWrap').innerHTML = `
-          <section class="featured-wrap">
-            <div class="section-head">
-              <h2>⭐ Việc làm nổi bật</h2>
-              <span style="font-size:12px;color:var(--muted)">Đầy đủ thông tin • Lương rõ ràng • Đã kiểm duyệt</span>
-            </div>
-            <div class="featured-grid">${featuredList.map((j, idx) => renderCard(j, true, idx)).join('')}</div>
-          </section>`;
-        $('listHead').style.display = 'flex';
-      } else {
-        $('featuredWrap').innerHTML = '';
-        $('listHead').style.display = 'none';
-      }
-
-      const total = restAll.length;
+      const total = sorted.length;
       const totalPages = Math.max(1, Math.ceil(total / state.limit));
       if (state.page > totalPages) state.page = totalPages;
-      const slice = restAll.slice((state.page - 1) * state.limit, state.page * state.limit);
+      const slice = sorted.slice((state.page - 1) * state.limit, state.page * state.limit);
 
       $('statusText').textContent = state.savedOnly
-        ? `Đang xem ${sorted.length} việc làm đã lưu`
-        : `Hiển thị ${slice.length + featuredList.length} / ${sorted.length} việc làm uy tín`;
+        ? `Đang xem ${total} việc làm đã lưu`
+        : `Hiển thị ${slice.length} / ${total} việc làm uy tín`;
       $('pageInfo').textContent = `Trang ${state.page} / ${totalPages}`;
 
-      if (!slice.length && !featuredList.length) {
+      if (!slice.length) {
         $('jobsGrid').innerHTML = `<div class="empty" style="grid-column:1/-1">Không tìm thấy việc làm phù hợp.</div>`;
       } else {
         $('jobsGrid').innerHTML = slice.map(j => renderCard(j, false)).join('');
       }
 
-      const map = new Map([...featuredList, ...slice].map(x => [String(x.id), x]));
+      const map = new Map(slice.map(x => [String(x.id), x]));
       document.querySelectorAll('[data-save-id]').forEach(btn => {
         btn.onclick = () => { const item = map.get(btn.dataset.saveId); if (item) toggleSave(item); };
       });
