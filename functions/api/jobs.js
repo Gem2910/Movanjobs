@@ -93,7 +93,7 @@ export async function onRequestGet(context) {
   }
 
   const url = new URL(request.url);
-  const limit = Math.min(500, Math.max(1, parseInt(url.searchParams.get('limit') || '500', 10) || 500));
+  const limit = Math.min(2500, Math.max(1, parseInt(url.searchParams.get('limit') || '2500', 10) || 2500));
   const refresh = url.searchParams.get('refresh') === '1';
 
   try {
