@@ -409,74 +409,20 @@
       return s;
     }
 
-    const JOB_PIXABAY = {
-      'Lập Trình & IT': [
-        'https://cdn.pixabay.com/photo/2016/11/19/14/00/code-1839406_640.jpg',
-        'https://cdn.pixabay.com/photo/2016/11/23/14/45/coding-1853305_640.jpg',
-        'https://cdn.pixabay.com/photo/2015/09/05/20/02/coding-924920_640.jpg'
-      ],
-      'AI & Dữ Liệu': [
-        'https://cdn.pixabay.com/photo/2017/05/10/19/29/robot-2301646_640.jpg',
-        'https://cdn.pixabay.com/photo/2017/08/10/08/47/laptop-2620118_640.jpg'
-      ],
-      'Thiết Kế Đồ Họa': [
-        'https://cdn.pixabay.com/photo/2016/03/26/13/09/workspace-1280538_640.jpg',
-        'https://cdn.pixabay.com/photo/2016/11/29/06/18/home-office-1867761_640.jpg'
-      ],
-      'Video & Motion': [
-        'https://cdn.pixabay.com/photo/2015/07/17/22/43/student-849825_640.jpg',
-        'https://cdn.pixabay.com/photo/2016/03/26/13/09/workspace-1280538_640.jpg'
-      ],
-      'Marketing & Ads': [
-        'https://cdn.pixabay.com/photo/2015/01/08/18/29/entrepreneur-593358_640.jpg',
-        'https://cdn.pixabay.com/photo/2016/11/29/09/32/concept-1868728_640.jpg'
-      ],
-      'Viết Lách & Content': [
-        'https://cdn.pixabay.com/photo/2015/05/31/10/55/man-791049_640.jpg',
-        'https://cdn.pixabay.com/photo/2016/11/29/06/18/home-office-1867761_640.jpg'
-      ],
-      'Kinh Doanh & Sale': [
-        'https://cdn.pixabay.com/photo/2015/07/28/22/01/office-865091_640.jpg',
-        'https://cdn.pixabay.com/photo/2015/01/08/18/29/entrepreneur-593358_640.jpg'
-      ],
-      'Kế Toán & Tài Chính': [
-        'https://cdn.pixabay.com/photo/2015/02/02/11/09/office-620822_640.jpg',
-        'https://cdn.pixabay.com/photo/2015/07/28/22/01/office-865091_640.jpg'
-      ],
-      'HR & Tuyển Dụng': [
-        'https://cdn.pixabay.com/photo/2017/07/31/11/21/people-2557396_640.jpg',
-        'https://cdn.pixabay.com/photo/2016/11/22/23/40/hands-1851218_640.jpg'
-      ],
-      'Trợ Lý Ảo & Nhập Liệu': [
-        'https://cdn.pixabay.com/photo/2015/07/17/22/43/student-849825_640.jpg',
-        'https://cdn.pixabay.com/photo/2016/11/29/06/18/home-office-1867761_640.jpg'
-      ],
-      'Pháp Lý & Hành Chính': [
-        'https://cdn.pixabay.com/photo/2015/02/02/11/09/office-620822_640.jpg',
-        'https://cdn.pixabay.com/photo/2016/11/22/23/40/hands-1851218_640.jpg'
-      ],
-      'Thương Mại Điện Tử & Vận Hành': [
-        'https://cdn.pixabay.com/photo/2016/11/29/09/32/concept-1868728_640.jpg',
-        'https://cdn.pixabay.com/photo/2015/07/28/22/01/office-865091_640.jpg'
-      ],
-      'Đa ngành nghề': [
-        'https://cdn.pixabay.com/photo/2016/11/18/17/20/living-room-1835923_640.jpg',
-        'https://cdn.pixabay.com/photo/2017/07/31/11/21/people-2557396_640.jpg'
-      ]
-    };
+    const FEATURED_THUMBS = [
+      'https://cdn.pixabay.com/photo/2016/11/19/14/00/code-1839406_640.jpg',
+      'https://cdn.pixabay.com/photo/2015/01/08/18/29/entrepreneur-593358_640.jpg',
+      'https://cdn.pixabay.com/photo/2016/03/26/13/09/workspace-1280538_640.jpg'
+    ];
 
-    function getJobThumb(j) {
-      if (j.image && /^https?:\/\//i.test(j.image)) return esc(j.image);
-      const pool = JOB_PIXABAY[j.industry] || JOB_PIXABAY['Đa ngành nghề'];
-      return pool[Math.abs(Number(j.id) || 0) % pool.length];
-    }
-
-    function renderCard(j, isFeatured = false) {
+    function renderCard(j, isFeatured = false, featIdx = 0) {
       const saved = isSaved(j.id);
-      const thumb = getJobThumb(j);
+      const thumbHtml = isFeatured
+        ? `<div class="card-thumb"><img src="${(j.image && /^https?:\/\//i.test(j.image)) ? esc(j.image) : FEATURED_THUMBS[featIdx % FEATURED_THUMBS.length]}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.parentElement.remove()"></div>`
+        : '';
       return `
         <article class="card ${isFeatured ? 'featured' : ''}">
-          <div class="card-thumb"><img src="${thumb}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.parentElement.remove()"></div>
+          ${thumbHtml}
           <div class="card-top">
             <div class="badges">
               ${isFeatured ? '<span class="badge hot">⭐ Nổi bật</span>' : ''}
@@ -537,7 +483,7 @@
               <h2>⭐ Việc làm nổi bật</h2>
               <span style="font-size:12px;color:var(--muted)">Lương rõ ràng • Đã kiểm duyệt</span>
             </div>
-            <div class="featured-grid">${featuredList.map(j => renderCard(j, true)).join('')}</div>
+            <div class="featured-grid">${featuredList.map((j, idx) => renderCard(j, true, idx)).join('')}</div>
           </section>`;
         $('listHead').style.display = 'flex';
       } else {
