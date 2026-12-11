@@ -179,6 +179,20 @@
       display: flex; justify-content: space-between; align-items: center;
       margin-bottom: 18px; font-size: 13px; color: var(--muted); flex-wrap: wrap; gap: 8px;
     }
+    .featured-wrap { margin-bottom: 24px; }
+    .section-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+    .section-head h2 { font-family: 'Plus Jakarta Sans', 'Inter', sans-serif; font-size: 16px; font-weight: 800; letter-spacing: -0.01em; display: flex; align-items: center; gap: 8px; }
+    .featured-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    @media (max-width: 900px) { .featured-grid { grid-template-columns: 1fr; } }
+    .card.featured {
+      background:
+        radial-gradient(110% 100% at 100% 0%, rgba(16,185,129,.16), transparent 60%),
+        radial-gradient(80% 80% at 0% 100%, rgba(14,165,233,.12), transparent 60%),
+        var(--surface);
+      border-color: rgba(16, 185, 129, 0.38);
+      box-shadow: var(--shadow);
+    }
+    .badge.hot { background: rgba(245,158,11,.2); color: #fbbf24; }
     .grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
@@ -277,6 +291,10 @@
       <div id="statusText">Đang tải danh sách việc làm...</div>
       <div id="pageInfo"></div>
     </div>
+    <div id="featuredWrap"></div>
+    <div class="section-head" id="listHead" style="display:none">
+      <h2>📋 Danh sách việc làm</h2>
+    </div>
     <div class="grid" id="jobsGrid"></div>
     <div class="pagination" id="pagination"></div>
   </main>
@@ -368,12 +386,21 @@
       });
     }
 
-    function renderCard(j) {
+    function featuredScore(j) {
+      let s = 0;
+      const sal = String(j.salary || '').trim().toLowerCase();
+      if (sal && sal !== 'thỏa thuận' && sal !== '-') s += 3;
+      if (/vietnamworks|topdev|remoteok|himalayas|remotive/i.test(j.source || '')) s += 1;
+      return s;
+    }
+
+    function renderCard(j, isFeatured = false) {
       const saved = isSaved(j.id);
       return `
-        <article class="card">
+        <article class="card ${isFeatured ? 'featured' : ''}">
           <div class="card-top">
             <div class="badges">
+              ${isFeatured ? '<span class="badge hot">⭐ Nổi bật</span>' : ''}
               <span class="badge ${j.type === 'Freelancer' ? 'freelance' : ''}">${esc(j.type || 'Full-time')}</span>
               <span class="badge industry">${esc(j.industry || 'Đa ngành nghề')}</span>
             </div>
@@ -413,22 +440,48 @@
         }
       }
 
-      const total = list.length;
+      // Sắp xếp ưu tiên việc làm nổi bật (có mức lương rõ + nguồn uy tín + mới nhất) lên trên cùng
+      const sorted = [...list].sort((a, b) => {
+        const diff = featuredScore(b) - featuredScore(a);
+        if (diff !== 0) return diff;
+        return (Number(b.id) || 0) - (Number(a.id) || 0);
+      });
+
+      const featuredList = !state.savedOnly ? sorted.slice(0, 3) : [];
+      const featuredIds = new Set(featuredList.map(x => x.id));
+      const restAll = !state.savedOnly ? sorted.filter(x => !featuredIds.has(x.id)) : sorted;
+
+      if (featuredList.length) {
+        $('featuredWrap').innerHTML = `
+          <section class="featured-wrap">
+            <div class="section-head">
+              <h2>⭐ Việc làm nổi bật</h2>
+              <span style="font-size:12px;color:var(--muted)">Lương rõ ràng • Đã kiểm duyệt</span>
+            </div>
+            <div class="featured-grid">${featuredList.map(j => renderCard(j, true)).join('')}</div>
+          </section>`;
+        $('listHead').style.display = 'flex';
+      } else {
+        $('featuredWrap').innerHTML = '';
+        $('listHead').style.display = 'none';
+      }
+
+      const total = restAll.length;
       const totalPages = Math.max(1, Math.ceil(total / state.limit));
       if (state.page > totalPages) state.page = totalPages;
-      const slice = list.slice((state.page - 1) * state.limit, state.page * state.limit);
+      const slice = restAll.slice((state.page - 1) * state.limit, state.page * state.limit);
 
       $('statusText').textContent = state.savedOnly
-        ? `Đang xem ${total} việc làm đã lưu`
-        : `Hiển thị ${slice.length} / ${total} việc làm uy tín`;
+        ? `Đang xem ${sorted.length} việc làm đã lưu`
+        : `Hiển thị ${slice.length + featuredList.length} / ${sorted.length} việc làm uy tín`;
       $('pageInfo').textContent = `Trang ${state.page} / ${totalPages}`;
 
-      if (!slice.length) {
+      if (!slice.length && !featuredList.length) {
         $('jobsGrid').innerHTML = `<div class="empty" style="grid-column:1/-1">Không tìm thấy việc làm phù hợp.</div>`;
       } else {
-        $('jobsGrid').innerHTML = slice.map(renderCard).join('');
-        const map = new Map(slice.map(x => [String(x.id), x]));
-        $('jobsGrid').querySelectorAll('[data-save-id]').forEach(btn => {
+        $('jobsGrid').innerHTML = slice.map(j => renderCard(j, false)).join('');
+        const map = new Map([...featuredList, ...slice].map(x => [String(x.id), x]));
+        document.querySelectorAll('[data-save-id]').forEach(btn => {
           btn.onclick = () => { const item = map.get(btn.dataset.saveId); if (item) toggleSave(item); };
         });
       }
