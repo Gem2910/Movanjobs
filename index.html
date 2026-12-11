@@ -403,9 +403,22 @@
 
     function featuredScore(j) {
       let s = 0;
+      const title = String(j.title || '').trim();
+      const company = String(j.company || '').trim();
       const sal = String(j.salary || '').trim().toLowerCase();
-      if (sal && sal !== 'thỏa thuận' && sal !== '-') s += 3;
-      if (/vietnamworks|topdev|remoteok|himalayas|remotive/i.test(j.source || '')) s += 1;
+      const ind = String(j.industry || '').trim();
+      const url = String(j.url || '').trim();
+
+      // 1. Có mức lương cụ thể (chứa số tiền, không phải "Thỏa thuận")
+      if (sal && sal !== 'thỏa thuận' && sal !== '-' && /\d/.test(sal)) s += 5;
+      // 2. Có tên công ty cụ thể (không phải tên sàn chung chung)
+      if (company.length >= 2 && !/^(remoteok|remotive|jobicy|himalayas|arbeitnow|workingnomads|yc \/ hn|vietnamworks|topdev)$/i.test(company)) s += 3;
+      // 3. Có ngành nghề cụ thể (không phải Đa ngành nghề)
+      if (ind && ind !== 'Đa ngành nghề') s += 2;
+      // 4. Tiêu đề chi tiết rõ ràng (>= 15 ký tự)
+      if (title.length >= 15) s += 2;
+      // 5. Link ứng tuyển trực tiếp hợp lệ
+      if (/^https?:\/\//i.test(url)) s += 1;
       return s;
     }
 
