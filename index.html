@@ -150,23 +150,40 @@
     .btn:disabled { opacity: .45; cursor: not-allowed; }
     .btn.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
 
-    /* Industry Tabs - nằm trong main, không dính sticky che màn hình */
-    .tabs-bar {
-      margin-bottom: 14px;
-      display: flex; flex-wrap: wrap; gap: 6px;
+    /* 2-Column Layout: Sidebar Ngành nghề bên trái + Danh sách việc làm bên phải */
+    main { max-width: 1320px; margin: 0 auto; padding: 18px 20px 56px; }
+    .layout { display: grid; grid-template-columns: 245px 1fr; gap: 20px; align-items: start; }
+    .sidebar {
+      position: sticky; top: 74px;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 14px 10px;
+      max-height: calc(100vh - 94px); overflow-y: auto;
     }
+    .sidebar-title {
+      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+      font-size: 12px; font-weight: 800; text-transform: uppercase;
+      letter-spacing: .05em; color: var(--muted);
+      padding: 0 10px 10px; border-bottom: 1px solid var(--border); margin-bottom: 8px;
+    }
+    .tabs-bar { display: flex; flex-direction: column; gap: 3px; }
     .tab {
-      white-space: nowrap; padding: 4px 10px; border-radius: 999px;
-      border: 1px solid var(--border); background: transparent; color: var(--muted);
-      font-size: 11.5px; font-weight: 600; cursor: pointer;
-      display: inline-flex; align-items: center; gap: 5px; transition: .15s;
+      width: 100%; text-align: left; padding: 8px 10px; border-radius: 10px;
+      border: 1px solid transparent; background: transparent; color: var(--text-2);
+      font-size: 12.5px; font-weight: 600; cursor: pointer;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      transition: .15s;
     }
-    .tab:hover { color: var(--text); border-color: var(--border-hover); }
-    .tab.active { background: var(--accent); border-color: var(--accent); color: #fff; }
-    .tab .cnt { font-size: 10px; opacity: .75; }
-
-    /* Main */
-    main { max-width: 1280px; margin: 0 auto; padding: 18px 20px 56px; }
+    .tab:hover { background: var(--surface-hover); color: var(--text); }
+    .tab.active { background: var(--accent-soft); border-color: rgba(16,185,129,.35); color: var(--accent); font-weight: 700; }
+    .tab .cnt { font-size: 11px; padding: 1px 7px; border-radius: 999px; background: rgba(148,163,184,.14); color: var(--muted); }
+    .tab.active .cnt { background: var(--accent); color: #fff; }
+    .content-col { min-width: 0; }
+    @media (max-width: 900px) {
+      .layout { grid-template-columns: 1fr; }
+      .sidebar { position: static; max-height: none; }
+      .tabs-bar { flex-direction: row; flex-wrap: wrap; }
+      .tab { width: auto; }
+    }
     .toolbar {
       display: flex; justify-content: space-between; align-items: center;
       margin-bottom: 16px; flex-wrap: wrap; gap: 10px; font-size: 12.5px; color: var(--muted);
@@ -313,22 +330,29 @@
   </header>
 
   <main>
-    <div class="tabs-bar" id="tabsBar"></div>
-    <div class="toolbar">
-      <div class="toolbar-left" id="statusText">Đang tải danh sách việc làm...</div>
-      <div class="toolbar-right">
-        <button class="btn" id="salaryOnlyBtn" style="padding:5px 10px;font-size:12px">💰 Có lương rõ</button>
-        <select class="select-sort" id="sortSelect">
-          <option value="featured">Nổi bật nhất</option>
-          <option value="newest">Mới nhất</option>
-          <option value="salary">Ưu tiên có lương</option>
-        </select>
-        <span id="pageInfo"></span>
+    <div class="layout">
+      <aside class="sidebar">
+        <div class="sidebar-title">📂 Ngành nghề (13)</div>
+        <div class="tabs-bar" id="tabsBar"></div>
+      </aside>
+      <div class="content-col">
+        <div class="toolbar">
+          <div class="toolbar-left" id="statusText">Đang tải danh sách việc làm...</div>
+          <div class="toolbar-right">
+            <button class="btn" id="salaryOnlyBtn" style="padding:5px 10px;font-size:12px">💰 Có lương rõ</button>
+            <select class="select-sort" id="sortSelect">
+              <option value="featured">Nổi bật nhất</option>
+              <option value="newest">Mới nhất</option>
+              <option value="salary">Ưu tiên có lương</option>
+            </select>
+            <span id="pageInfo"></span>
+          </div>
+        </div>
+
+        <div class="grid" id="jobsGrid"></div>
+        <div class="pagination" id="pagination"></div>
       </div>
     </div>
-
-    <div class="grid" id="jobsGrid"></div>
-    <div class="pagination" id="pagination"></div>
   </main>
 
   <button class="to-top" id="toTopBtn" title="Lên đầu trang">↑</button>
