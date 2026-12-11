@@ -178,12 +178,34 @@
     .tab.active { background: var(--accent-soft); border-color: rgba(16,185,129,.35); color: var(--accent); font-weight: 700; }
     .tab .cnt { font-size: 11px; padding: 1px 7px; border-radius: 999px; background: rgba(148,163,184,.14); color: var(--muted); }
     .tab.active .cnt { background: var(--accent); color: #fff; }
+    .mobile-filter-toggle {
+      display: none;
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-2);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .mobile-filter-toggle .arrow { transition: transform .2s; color: var(--muted); }
+    .sidebar.open .mobile-filter-toggle .arrow { transform: rotate(180deg); }
+    .mobile-done-btn { display: none; width: 100%; margin-top: 10px; justify-content: center; background: var(--accent); color: #fff; border-color: var(--accent); }
     .content-col { min-width: 0; }
-    @media (max-width: 900px) {
-      .layout { grid-template-columns: 1fr; }
-      .sidebar { position: static; max-height: none; }
-      .tabs-bar { flex-direction: row; flex-wrap: wrap; }
-      .tab { width: auto; }
+    @media (max-width: 1023px) {
+      .layout { grid-template-columns: 1fr; gap: 14px; }
+      .sidebar { position: static; max-height: none; padding: 8px; }
+      .mobile-filter-toggle { display: flex; }
+      .sidebar-body { display: none; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); }
+      .sidebar.open .sidebar-body { display: block; }
+      .sidebar.open .mobile-done-btn { display: inline-flex; }
+      .tabs-bar { flex-direction: row; flex-wrap: wrap; gap: 6px; }
+      .tab { width: auto; padding: 6px 10px; font-size: 12px; }
     }
     .sidebar-filter {
       display: flex; flex-direction: column; gap: 8px;
@@ -333,23 +355,30 @@
 
   <main>
     <div class="layout">
-      <aside class="sidebar">
-        <div class="sidebar-title">🎛️ Bộ lọc</div>
-        <div class="sidebar-filter">
-          <div class="type-switch" id="typeSwitch">
-            <button class="type-btn active" data-type="all">Tất cả</button>
-            <button class="type-btn" data-type="Full-time">Full-time</button>
-            <button class="type-btn" data-type="Freelancer">Freelancer</button>
+      <aside class="sidebar" id="filterSidebar">
+        <button class="mobile-filter-toggle" id="mobileFilterToggle" type="button">
+          <span id="mobileFilterLabel">🎛️ Bộ lọc &amp; Ngành nghề</span>
+          <span class="arrow">▾</span>
+        </button>
+        <div class="sidebar-body">
+          <div class="sidebar-title">🎛️ Bộ lọc</div>
+          <div class="sidebar-filter">
+            <div class="type-switch" id="typeSwitch">
+              <button class="type-btn active" data-type="all">Tất cả</button>
+              <button class="type-btn" data-type="Full-time">Full-time</button>
+              <button class="type-btn" data-type="Freelancer">Freelancer</button>
+            </div>
+            <button class="btn" id="salaryOnlyBtn" style="padding:7px 10px;font-size:12px">💰 Có lương rõ</button>
+            <select class="select-sort" id="sortSelect" style="padding:7px 10px">
+              <option value="featured">Sắp xếp: Nổi bật nhất</option>
+              <option value="newest">Sắp xếp: Mới nhất</option>
+              <option value="salary">Sắp xếp: Ưu tiên có lương</option>
+            </select>
           </div>
-          <button class="btn" id="salaryOnlyBtn" style="padding:7px 10px;font-size:12px">💰 Có lương rõ</button>
-          <select class="select-sort" id="sortSelect" style="padding:7px 10px">
-            <option value="featured">Sắp xếp: Nổi bật nhất</option>
-            <option value="newest">Sắp xếp: Mới nhất</option>
-            <option value="salary">Sắp xếp: Ưu tiên có lương</option>
-          </select>
+          <div class="sidebar-title">📂 Ngành nghề (chọn nhiều)</div>
+          <div class="tabs-bar" id="tabsBar"></div>
+          <button class="btn mobile-done-btn" id="mobileFilterDone" type="button">✓ Áp dụng &amp; Đóng bộ lọc</button>
         </div>
-        <div class="sidebar-title">📂 Ngành nghề (13)</div>
-        <div class="tabs-bar" id="tabsBar"></div>
       </aside>
       <div class="content-col">
         <div class="toolbar">
@@ -386,9 +415,10 @@
     ];
 
     const initP = new URLSearchParams(location.search);
+    const initInds = (initP.get('ind') || '').split(',').map(s => s.trim()).filter(s => s && s !== 'all' && INDUSTRIES.includes(s));
     const state = {
       type: ['all', 'Full-time', 'Freelancer'].includes(initP.get('type')) ? initP.get('type') : 'all',
-      industry: INDUSTRIES.includes(initP.get('ind')) ? initP.get('ind') : 'all',
+      industries: new Set(initInds),
       q: (initP.get('q') || '').trim(),
       page: Math.max(1, parseInt(initP.get('page') || '1', 10) || 1),
       limit: 24,
@@ -453,7 +483,7 @@
       if (state.savedOnly) p.set('saved', '1');
       else {
         if (state.type !== 'all') p.set('type', state.type);
-        if (state.industry !== 'all') p.set('ind', state.industry);
+        if (state.industries.size > 0) p.set('ind', [...state.industries].join(','));
         if (state.q) p.set('q', state.q);
         if (state.salaryOnly) p.set('sal', '1');
         if (state.sort !== 'featured') p.set('sort', state.sort);
@@ -479,16 +509,29 @@
     }
 
     function renderTabs() {
+      const activeCount = (state.type !== 'all' ? 1 : 0) + (state.salaryOnly ? 1 : 0) + state.industries.size;
+      if ($('mobileFilterLabel')) {
+        $('mobileFilterLabel').textContent = activeCount > 0
+          ? `🎛️ Bộ lọc & Ngành nghề (đang chọn ${activeCount})`
+          : '🎛️ Bộ lọc & Ngành nghề';
+      }
       $('tabsBar').innerHTML = INDUSTRIES.map(ind => {
         const label = ind === 'all' ? 'Tất cả ngành' : ind;
         const cnt = ind === 'all' ? allCache.length : (byIndustry[ind] || 0);
-        const active = !state.savedOnly && state.industry === ind;
+        const active = !state.savedOnly && (ind === 'all' ? state.industries.size === 0 : state.industries.has(ind));
         return `<button class="tab ${active ? 'active' : ''}" data-ind="${esc(ind)}">${esc(label)} <span class="cnt">${cnt}</span></button>`;
       }).join('');
       $('tabsBar').querySelectorAll('.tab').forEach(btn => {
         btn.onclick = () => {
           state.savedOnly = false; $('savedBtn').classList.remove('active');
-          state.industry = btn.dataset.ind; state.page = 1;
+          const ind = btn.dataset.ind;
+          if (ind === 'all') {
+            state.industries.clear();
+          } else {
+            if (state.industries.has(ind)) state.industries.delete(ind);
+            else state.industries.add(ind);
+          }
+          state.page = 1;
           applyFilterAndRender();
         };
       });
@@ -539,7 +582,7 @@
       let list = state.savedOnly ? getSaved() : allCache;
       if (!state.savedOnly) {
         if (state.type !== 'all') list = list.filter(j => j.type === state.type);
-        if (state.industry !== 'all') list = list.filter(j => j.industry === state.industry);
+        if (state.industries.size > 0) list = list.filter(j => state.industries.has(j.industry));
         if (state.salaryOnly) list = list.filter(hasClearSalary);
         if (state.q) {
           const q = state.q.toLowerCase();
@@ -644,6 +687,8 @@
         applyFilterAndRender();
       };
     });
+    $('mobileFilterToggle').onclick = () => $('filterSidebar').classList.toggle('open');
+    $('mobileFilterDone').onclick = () => $('filterSidebar').classList.remove('open');
     $('salaryOnlyBtn').onclick = () => { state.salaryOnly = !state.salaryOnly; state.page = 1; applyFilterAndRender(); };
     $('sortSelect').onchange = e => { state.sort = e.target.value; state.page = 1; applyFilterAndRender(); };
     let st;
