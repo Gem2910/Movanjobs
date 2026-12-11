@@ -345,8 +345,7 @@
         <span class="kbd">/</span>
       </div>
       <div class="actions">
-        <a class="btn" href="https://news.movan.id.vn" target="_blank" rel="noopener noreferrer">📰 Tin tức</a>
-        <button class="btn" id="savedBtn">★ Đã lưu <span id="savedCount">0</span></button>
+        <a class="btn" href="https://bio.movan.id.vn" title="Trang chủ Movan">🏠 Home</a>
         <button class="btn" id="refreshBtn" title="Làm mới">↻</button>
         <button class="btn" id="themeBtn" title="Đổi giao diện">☀️</button>
       </div>
@@ -440,7 +439,7 @@
     const safeUrl = u => (/^https?:\/\//i.test(String(u || '').trim()) ? esc(String(u).trim()) : '#');
 
     function getSaved() { try { return JSON.parse(localStorage.getItem(SAVED_KEY) || '[]'); } catch { return []; } }
-    function setSaved(list) { localStorage.setItem(SAVED_KEY, JSON.stringify(list)); $('savedCount').textContent = list.length; }
+    function setSaved(list) { localStorage.setItem(SAVED_KEY, JSON.stringify(list)); if ($('savedCount')) $('savedCount').textContent = list.length; }
     function isSaved(id) { return getSaved().some(x => x.id === id); }
     function toggleSave(job) {
       let list = getSaved();
@@ -523,7 +522,7 @@
       }).join('');
       $('tabsBar').querySelectorAll('.tab').forEach(btn => {
         btn.onclick = () => {
-          state.savedOnly = false; $('savedBtn').classList.remove('active');
+          state.savedOnly = false;
           const ind = btn.dataset.ind;
           if (ind === 'all') {
             state.industries.clear();
@@ -676,13 +675,11 @@
     }
 
     if (localStorage.getItem('mv_jobs_theme') === 'light') { document.body.classList.add('light'); $('themeBtn').textContent = '🌙'; }
-    $('savedCount').textContent = getSaved().length;
     if (state.q) $('searchInput').value = state.q;
-    if (state.savedOnly) $('savedBtn').classList.add('active');
 
     document.querySelectorAll('.type-btn').forEach(btn => {
       btn.onclick = () => {
-        state.savedOnly = false; $('savedBtn').classList.remove('active');
+        state.savedOnly = false;
         state.type = btn.dataset.type; state.page = 1;
         applyFilterAndRender();
       };
@@ -694,13 +691,12 @@
     let st;
     $('searchInput').addEventListener('input', e => {
       clearTimeout(st);
-      st = setTimeout(() => { state.savedOnly = false; $('savedBtn').classList.remove('active'); state.q = e.target.value.trim(); state.page = 1; applyFilterAndRender(); }, 200);
+      st = setTimeout(() => { state.savedOnly = false; state.q = e.target.value.trim(); state.page = 1; applyFilterAndRender(); }, 200);
     });
     document.addEventListener('keydown', e => {
       if (e.key === '/' && document.activeElement !== $('searchInput')) { e.preventDefault(); $('searchInput').focus(); }
       else if (e.key === 'Escape' && document.activeElement === $('searchInput')) { $('searchInput').value = ''; $('searchInput').blur(); if (state.q) { state.q = ''; state.page = 1; applyFilterAndRender(); } }
     });
-    $('savedBtn').onclick = () => { state.savedOnly = !state.savedOnly; $('savedBtn').classList.toggle('active', state.savedOnly); applyFilterAndRender(); };
     $('refreshBtn').onclick = () => loadJobs(true);
     $('themeBtn').onclick = () => { const l = document.body.classList.toggle('light'); localStorage.setItem('mv_jobs_theme', l ? 'light' : 'dark'); $('themeBtn').textContent = l ? '🌙' : '☀️'; };
 
