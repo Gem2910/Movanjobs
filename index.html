@@ -150,62 +150,31 @@
     .btn:disabled { opacity: .45; cursor: not-allowed; }
     .btn.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
 
-    /* Industry Tabs */
+    /* Industry Tabs - gọn gàng, tối giản */
     .tabs-bar {
-      max-width: 1280px; margin: 0 auto; padding: 6px 20px 13px;
-      display: flex; flex-wrap: wrap; gap: 7px;
+      max-width: 1280px; margin: 0 auto; padding: 4px 20px 10px;
+      display: flex; flex-wrap: wrap; gap: 6px;
     }
     .tab {
-      white-space: nowrap; padding: 6px 12px; border-radius: 999px;
-      border: 1px solid var(--border); background: var(--surface); color: var(--muted);
-      font-size: 12px; font-weight: 600; cursor: pointer;
-      display: inline-flex; align-items: center; gap: 6px; transition: .15s;
+      white-space: nowrap; padding: 4px 10px; border-radius: 999px;
+      border: 1px solid var(--border); background: transparent; color: var(--muted);
+      font-size: 11.5px; font-weight: 600; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 5px; transition: .15s;
     }
     .tab:hover { color: var(--text); border-color: var(--border-hover); }
-    .tab.active { background: linear-gradient(135deg, var(--accent), var(--accent-2)); border-color: transparent; color: #fff; }
-    .tab .cnt { font-size: 10.5px; padding: 1px 6px; border-radius: 999px; background: rgba(148,163,184,.18); }
-    .tab.active .cnt { background: rgba(255,255,255,.22); }
+    .tab.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .tab .cnt { font-size: 10px; opacity: .75; }
 
     /* Main */
-    main { max-width: 1280px; margin: 0 auto; padding: 20px 20px 60px; }
-
-    /* Hero Banner */
-    .hero-banner {
-      border-radius: 20px;
-      padding: 22px 26px;
-      margin-bottom: 22px;
-      background:
-        radial-gradient(90% 120% at 100% 0%, rgba(16,185,129,.2), transparent 55%),
-        radial-gradient(70% 100% at 0% 100%, rgba(14,165,233,.16), transparent 55%),
-        var(--surface);
-      border: 1px solid var(--border);
-      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px;
-    }
-    .hero-banner h1 {
-      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
-      font-size: clamp(19px, 2.2vw, 24px);
-      font-weight: 800; letter-spacing: -0.02em; margin-bottom: 4px;
-    }
-    .hero-banner p { font-size: 13px; color: var(--muted); }
-    .hero-stats { display: flex; gap: 10px; flex-wrap: wrap; }
-    .stat-pill {
-      padding: 8px 14px; border-radius: 12px;
-      background: var(--bg-2); border: 1px solid var(--border);
-      display: flex; flex-direction: column; min-width: 102px;
-    }
-    .stat-pill strong { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 17px; color: var(--accent); line-height: 1.2; }
-    .stat-pill span { font-size: 11px; color: var(--muted); font-weight: 600; }
-
-    /* Toolbar */
+    main { max-width: 1280px; margin: 0 auto; padding: 18px 20px 56px; }
     .toolbar {
       display: flex; justify-content: space-between; align-items: center;
-      margin-bottom: 16px; flex-wrap: wrap; gap: 10px;
+      margin-bottom: 16px; flex-wrap: wrap; gap: 10px; font-size: 12.5px; color: var(--muted);
     }
-    .toolbar-left { font-size: 13px; color: var(--muted); }
-    .toolbar-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .toolbar-right { display: flex; align-items: center; gap: 8px; }
     .select-sort {
-      padding: 7px 11px; border-radius: 10px; border: 1px solid var(--border);
-      background: var(--surface); color: var(--text); font-size: 12.5px; font-weight: 600; outline: none;
+      padding: 6px 10px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--text); font-size: 12px; font-weight: 600; outline: none;
     }
 
     /* Featured Section */
@@ -345,28 +314,16 @@
   </header>
 
   <main>
-    <section class="hero-banner">
-      <div>
-        <h1>Việc làm uy tín Full-time &amp; Freelancer 24/7</h1>
-        <p>Tự động tổng hợp &amp; kiểm duyệt chống lừa đảo từ hàng trăm nguồn Việt Nam và Quốc tế.</p>
-      </div>
-      <div class="hero-stats">
-        <div class="stat-pill"><strong id="statTotal">0</strong><span>Tổng việc làm</span></div>
-        <div class="stat-pill"><strong id="statFulltime">0</strong><span>Full-time</span></div>
-        <div class="stat-pill"><strong id="statFreelance">0</strong><span>Freelancer</span></div>
-      </div>
-    </section>
-
     <div class="toolbar">
       <div class="toolbar-left" id="statusText">Đang tải danh sách việc làm...</div>
       <div class="toolbar-right">
-        <button class="btn" id="salaryOnlyBtn">💰 Chỉ hiện có lương rõ</button>
+        <button class="btn" id="salaryOnlyBtn" style="padding:5px 10px;font-size:12px">💰 Có lương rõ</button>
         <select class="select-sort" id="sortSelect">
-          <option value="featured">Sắp xếp: Nổi bật nhất</option>
-          <option value="newest">Sắp xếp: Mới nhất</option>
-          <option value="salary">Sắp xếp: Ưu tiên có lương</option>
+          <option value="featured">Nổi bật nhất</option>
+          <option value="newest">Mới nhất</option>
+          <option value="salary">Ưu tiên có lương</option>
         </select>
-        <span id="pageInfo" style="font-size:12.5px;color:var(--muted)"></span>
+        <span id="pageInfo"></span>
       </div>
     </div>
 
@@ -545,9 +502,6 @@
       syncUrl();
       renderTicker();
       renderTabs();
-      $('statTotal').textContent = allCache.length.toLocaleString('vi-VN');
-      $('statFulltime').textContent = (byType['Full-time'] || 0).toLocaleString('vi-VN');
-      $('statFreelance').textContent = (byType.Freelancer || 0).toLocaleString('vi-VN');
       document.querySelectorAll('.type-btn').forEach(b => b.classList.toggle('active', !state.savedOnly && b.dataset.type === state.type));
       $('salaryOnlyBtn').classList.toggle('active', state.salaryOnly);
       $('sortSelect').value = state.sort;
