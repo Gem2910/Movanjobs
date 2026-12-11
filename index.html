@@ -61,7 +61,7 @@
       overflow: hidden;
     }
     .ticker-inner {
-      max-width: 1280px; margin: 0 auto; padding: 7px 20px;
+      width: 100%; padding: 7px 24px;
       display: flex; align-items: center; gap: 12px;
     }
     .ticker-label {
@@ -105,7 +105,7 @@
     }
     body.light header { background: rgba(244, 248, 246, 0.96); }
     .header-inner {
-      max-width: 1280px; margin: 0 auto; padding: 13px 20px;
+      width: 100%; padding: 13px 24px;
       display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
     }
     .brand {
@@ -150,8 +150,8 @@
     .btn:disabled { opacity: .45; cursor: not-allowed; }
     .btn.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
 
-    /* 2-Column Layout: Sidebar Ngành nghề bên trái + Danh sách việc làm bên phải */
-    main { max-width: 1320px; margin: 0 auto; padding: 18px 20px 56px; }
+    /* 2-Column Full-Width Fluid Layout */
+    main { width: 100%; padding: 18px 24px 56px; }
     .layout { display: grid; grid-template-columns: 245px 1fr; gap: 20px; align-items: start; }
     .sidebar {
       position: sticky; top: 74px;
