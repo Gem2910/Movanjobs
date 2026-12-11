@@ -184,6 +184,12 @@
       .tabs-bar { flex-direction: row; flex-wrap: wrap; }
       .tab { width: auto; }
     }
+    .sidebar-filter {
+      display: flex; flex-direction: column; gap: 8px;
+      padding: 0 6px 12px; margin-bottom: 12px; border-bottom: 1px solid var(--border);
+    }
+    .sidebar-filter .btn,
+    .sidebar-filter .select-sort { width: 100%; justify-content: center; }
     .toolbar {
       display: flex; justify-content: space-between; align-items: center;
       margin-bottom: 16px; flex-wrap: wrap; gap: 10px; font-size: 12.5px; color: var(--muted);
@@ -332,6 +338,15 @@
   <main>
     <div class="layout">
       <aside class="sidebar">
+        <div class="sidebar-title">🎛️ Bộ lọc</div>
+        <div class="sidebar-filter">
+          <button class="btn" id="salaryOnlyBtn" style="padding:7px 10px;font-size:12px">💰 Có lương rõ</button>
+          <select class="select-sort" id="sortSelect" style="padding:7px 10px">
+            <option value="featured">Sắp xếp: Nổi bật nhất</option>
+            <option value="newest">Sắp xếp: Mới nhất</option>
+            <option value="salary">Sắp xếp: Ưu tiên có lương</option>
+          </select>
+        </div>
         <div class="sidebar-title">📂 Ngành nghề (13)</div>
         <div class="tabs-bar" id="tabsBar"></div>
       </aside>
@@ -339,12 +354,6 @@
         <div class="toolbar">
           <div class="toolbar-left" id="statusText">Đang tải danh sách việc làm...</div>
           <div class="toolbar-right">
-            <button class="btn" id="salaryOnlyBtn" style="padding:5px 10px;font-size:12px">💰 Có lương rõ</button>
-            <select class="select-sort" id="sortSelect">
-              <option value="featured">Nổi bật nhất</option>
-              <option value="newest">Mới nhất</option>
-              <option value="salary">Ưu tiên có lương</option>
-            </select>
             <span id="pageInfo"></span>
           </div>
         </div>
