@@ -61,11 +61,12 @@
     /* Ticker */
     .ticker {
       position: sticky; top: 0; z-index: 65;
-      background: var(--surface);
-      border-bottom: 1px solid var(--border);
+      background: #240c10;
+      border-bottom: 1px solid rgba(239, 68, 68, 0.28);
       font-size: 12px;
       overflow: hidden;
     }
+    body.light .ticker { background: #fef2f2; border-bottom-color: #fecaca; }
     .ticker-inner {
       width: 100%; padding: 7px 24px;
       display: flex; align-items: center; gap: 14px;
