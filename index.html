@@ -11,24 +11,6 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #fafafa;
-      --surface: #ffffff;
-      --surface-2: #f4f4f5;
-      --border: #e4e4e7;
-      --border-strong: #d4d4d8;
-      --text: #09090b;
-      --text-2: #3f3f46;
-      --muted: #71717a;
-      --accent: #09090b;
-      --accent-fg: #ffffff;
-      --sal-bg: #ecfdf5;
-      --sal-fg: #047857;
-      --tag-bg: #f4f4f5;
-      --tag-fg: #3f3f46;
-      --fl-bg: #fffbeb;
-      --fl-fg: #b45309;
-    }
-    body.dark {
       --bg: #0c0c0e;
       --surface: #141417;
       --surface-2: #1c1c21;
@@ -45,6 +27,24 @@
       --tag-fg: #d4d4d8;
       --fl-bg: rgba(245, 158, 11, 0.12);
       --fl-fg: #fbbf24;
+    }
+    body.light {
+      --bg: #fafafa;
+      --surface: #ffffff;
+      --surface-2: #f4f4f5;
+      --border: #e4e4e7;
+      --border-strong: #d4d4d8;
+      --text: #09090b;
+      --text-2: #3f3f46;
+      --muted: #71717a;
+      --accent: #09090b;
+      --accent-fg: #ffffff;
+      --sal-bg: #ecfdf5;
+      --sal-fg: #047857;
+      --tag-bg: #f4f4f5;
+      --tag-fg: #3f3f46;
+      --fl-bg: #fffbeb;
+      --fl-fg: #b45309;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html { scroll-behavior: smooth; }
@@ -571,7 +571,7 @@
       }
     }
 
-    if (localStorage.getItem('mv_jobs_theme_v2') === 'dark') document.body.classList.add('dark');
+    if (localStorage.getItem('mv_jobs_theme_v3') === 'light') document.body.classList.add('light');
     if (state.q) $('searchInput').value = state.q;
 
     document.querySelectorAll('.type-btn').forEach(btn => {
@@ -592,8 +592,8 @@
     });
     $('refreshBtn').onclick = () => loadJobs(true);
     $('themeBtn').onclick = () => {
-      const isDark = document.body.classList.toggle('dark');
-      localStorage.setItem('mv_jobs_theme_v2', isDark ? 'dark' : 'light');
+      const isLight = document.body.classList.toggle('light');
+      localStorage.setItem('mv_jobs_theme_v3', isLight ? 'light' : 'dark');
     };
 
     let scrollT;
