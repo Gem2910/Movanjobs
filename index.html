@@ -11,21 +11,21 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #111216;
-      --surface: #181a20;
-      --surface-2: #22252e;
-      --border: #282c37;
-      --border-strong: #3b4152;
-      --text: #f4f4f6;
-      --text-2: #d4d7e1;
-      --muted: #9399aa;
-      --accent: #f4f4f6;
-      --accent-fg: #111216;
-      --sal-bg: rgba(74, 222, 128, 0.1);
-      --sal-fg: #4ade80;
-      --tag-bg: #22252e;
-      --tag-fg: #cbd0dc;
-      --fl-bg: rgba(251, 191, 36, 0.12);
+      --bg: #0c0c0e;
+      --surface: #141417;
+      --surface-2: #1c1c21;
+      --border: #27272a;
+      --border-strong: #3f3f46;
+      --text: #fafafa;
+      --text-2: #d4d4d8;
+      --muted: #a1a1aa;
+      --accent: #fafafa;
+      --accent-fg: #09090b;
+      --sal-bg: rgba(16, 185, 129, 0.12);
+      --sal-fg: #34d399;
+      --tag-bg: #1c1c21;
+      --tag-fg: #d4d4d8;
+      --fl-bg: rgba(245, 158, 11, 0.12);
       --fl-fg: #fbbf24;
     }
     body.light {
@@ -201,73 +201,61 @@
       margin-bottom: 14px; font-size: 12.5px; color: var(--muted);
     }
 
-    /* Clean Scannable 1-Column List Layout */
+    /* Uniform Editorial Grid */
     .grid {
-      display: flex;
-      flex-direction: column;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      overflow: hidden;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+      gap: 12px;
     }
     .card {
-      padding: 15px 18px;
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      text-decoration: none;
-      color: inherit;
-      content-visibility: auto;
-      contain-intrinsic-size: 74px;
-      transition: background .12s;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      display: flex; flex-direction: column; gap: 10px;
+      content-visibility: auto; contain-intrinsic-size: 158px;
+      transition: border-color .12s, background .12s;
     }
-    .card:last-child { border-bottom: none; }
-    .card:hover { background: var(--surface-2); }
-    .row-left { flex: 1; min-width: 0; }
-    .card-title {
-      color: var(--text);
-      font-size: 15px;
-      font-weight: 600;
-      line-height: 1.4;
-      display: block;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+    .card:hover { border-color: var(--border-strong); }
+    .card-top {
+      display: flex; justify-content: space-between; align-items: center;
+      gap: 8px; flex-wrap: nowrap; min-height: 24px;
     }
-    .card:hover .card-title { text-decoration: underline; }
-    .row-meta {
-      margin-top: 4px;
-      font-size: 12.5px;
-      color: var(--muted);
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-    .row-right {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-shrink: 0;
-    }
+    .badges { display: flex; gap: 5px; align-items: center; flex-wrap: nowrap; min-width: 0; overflow: hidden; }
     .badge {
-      font-size: 11px; font-weight: 500; padding: 3px 8px; border-radius: 6px;
-      background: var(--tag-bg); color: var(--tag-fg); white-space: nowrap;
+      font-size: 11px; font-weight: 500; padding: 2px 8px; border-radius: 5px;
+      background: var(--tag-bg); color: var(--tag-fg);
+      white-space: nowrap; flex-shrink: 0;
     }
     .badge.freelance { background: var(--fl-bg); color: var(--fl-fg); }
+    .badge.industry { overflow: hidden; text-overflow: ellipsis; flex-shrink: 1; }
     .salary {
-      font-size: 12.5px; font-weight: 600; color: var(--sal-fg);
-      background: var(--sal-bg); padding: 3px 9px; border-radius: 6px;
-      white-space: nowrap; font-variant-numeric: tabular-nums;
+      font-size: 11.5px; font-weight: 600; color: var(--sal-fg);
+      background: var(--sal-bg); padding: 2px 8px; border-radius: 5px;
+      white-space: nowrap; flex-shrink: 0; max-width: 140px;
+      overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums;
     }
-    .row-arrow { color: var(--muted); font-size: 13px; }
-    @media (max-width: 767px) {
-      .card { flex-direction: column; align-items: flex-start; gap: 8px; padding: 14px; }
-      .card-title { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
-      .row-right { width: 100%; justify-content: space-between; }
+    .card-title {
+      text-decoration: none; color: var(--text);
+      font-size: 14.5px; font-weight: 600; line-height: 1.4;
+      min-height: 40px;
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
     }
+    .card-title:hover { text-decoration: underline; }
+    .company {
+      font-size: 12.5px; color: var(--muted);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .card-footer {
+      margin-top: auto; padding-top: 10px; border-top: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 12px; color: var(--muted);
+    }
+    .apply-link {
+      color: var(--text); text-decoration: none; font-weight: 600; font-size: 12px;
+      display: inline-flex; align-items: center; gap: 4px;
+    }
+    .apply-link:hover { text-decoration: underline; }
 
     .skel {
       height: 152px; border-radius: 10px; border: 1px solid var(--border);
@@ -480,23 +468,21 @@
 
     function renderCard(j) {
       return `
-        <a class="card" href="${safeUrl(j.url)}" target="_blank" rel="noopener noreferrer">
-          <div class="row-left">
-            <span class="card-title">${esc(j.title)}</span>
-            <div class="row-meta">
-              <span style="color:var(--text-2);font-weight:500">${esc(j.company || j.source || 'Doanh nghiệp')}</span>
-              <span>·</span>
-              <span>${esc(j.industry || 'Đa ngành nghề')}</span>
-              <span>·</span>
-              <span>${esc(j.source || '')}</span>
+        <article class="card">
+          <div class="card-top">
+            <div class="badges">
+              <span class="badge ${j.type === 'Freelancer' ? 'freelance' : ''}">${esc(j.type || 'Full-time')}</span>
+              <span class="badge industry" title="${esc(j.industry)}">${esc(j.industry || 'Đa ngành nghề')}</span>
             </div>
+            <span class="salary" title="${esc(j.salary)}">${esc(j.salary || 'Thỏa thuận')}</span>
           </div>
-          <div class="row-right">
-            <span class="badge ${j.type === 'Freelancer' ? 'freelance' : ''}">${esc(j.type || 'Full-time')}</span>
-            <span class="salary">${esc(j.salary || 'Thỏa thuận')}</span>
-            <span class="row-arrow">↗</span>
+          <a class="card-title" href="${safeUrl(j.url)}" target="_blank" rel="noopener noreferrer">${esc(j.title)}</a>
+          <div class="company">${esc(j.company || j.source || 'Doanh nghiệp')}</div>
+          <div class="card-footer">
+            <span>${esc(j.source || 'Đã kiểm duyệt')}</span>
+            <a class="apply-link" href="${safeUrl(j.url)}" target="_blank" rel="noopener noreferrer">Ứng tuyển ↗</a>
           </div>
-        </a>`;
+        </article>`;
     }
 
     function applyFilterAndRender() {
