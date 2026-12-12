@@ -9,11 +9,33 @@ const SEC_HEADERS = {
   'Referrer-Policy': 'no-referrer'
 };
 
+const BOT_UA_RE = /curl|wget|python|scrapy|httpclient|go-http-client|axios|node-fetch|postman|insomnia|headless|playwright|puppeteer|selenium|phantom|bot|spider|crawl/i;
+
+function isAllowedBrowser(request, expectedHost) {
+  const ua = request.headers.get('User-Agent') || '';
+  if (!ua || ua.length < 20 || BOT_UA_RE.test(ua)) return false;
+
+  const xrw = request.headers.get('X-Requested-With') || '';
+  if (xrw !== 'MovanWeb') return false;
+
+  const sfs = (request.headers.get('Sec-Fetch-Site') || '').toLowerCase();
+  if (sfs && sfs !== 'same-origin') return false;
+
+  const ref = request.headers.get('Referer') || '';
+  if (!ref) return false;
+  try {
+    const refHost = new URL(ref).hostname;
+    if (refHost !== expectedHost && !refHost.endsWith('.movanjobs.pages.dev') && refHost !== 'movanjobs.pages.dev') return false;
+  } catch { return false; }
+
+  return true;
+}
+
 const ipHits = new Map();
 function checkRateLimit(ip) {
   const now = Date.now();
   let arr = (ipHits.get(ip) || []).filter(t => now - t < 60000);
-  if (arr.length >= 60) { ipHits.set(ip, arr); return false; }
+  if (arr.length >= 25) { ipHits.set(ip, arr); return false; }
   arr.push(now);
   ipHits.set(ip, arr);
   if (ipHits.size > 1000) ipHits.delete(ipHits.keys().next().value);
@@ -84,6 +106,10 @@ async function fetchAllJobs(env, forceRefresh) {
 
 export async function onRequestGet(context) {
   const { request, env } = context;
+  const host = new URL(request.url).hostname;
+  if (!isAllowedBrowser(request, host)) {
+    return Response.json({ success: false, error: 'Forbidden' }, { status: 403, headers: SEC_HEADERS });
+  }
   const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
   if (!checkRateLimit(ip)) {
     return Response.json({ success: false, error: 'Too many requests' }, { status: 429, headers: { ...SEC_HEADERS, 'Retry-After': '60' } });

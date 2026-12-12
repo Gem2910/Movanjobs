@@ -560,7 +560,9 @@
       }
       if (!hadCache) $('jobsGrid').innerHTML = Array.from({ length: 9 }, () => '<div class="skel"></div>').join('');
       try {
-        const r = await fetch(`/api/jobs?limit=2500${forceRefresh ? '&refresh=1' : ''}`);
+        const r = await fetch(`/api/jobs?limit=2500${forceRefresh ? '&refresh=1' : ''}`, {
+          headers: { 'X-Requested-With': 'MovanWeb' }
+        });
         const d = await r.json();
         if (!d.success) throw new Error();
         allCache = d.jobs || []; byIndustry = d.byIndustry || {}; tickerBuilt = false;
